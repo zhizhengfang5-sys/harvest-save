@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>惜食季 HarvestSave｜台灣盛產與醜蔬果零浪費平台</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <div class="logo">🌱 惜食季 HarvestSave</div>
+    <ul>
+      <li><a href="index.html" class="active">首頁理念</a></li>
+      <li><a href="seasonal.html">當季醜蔬果圖鑑</a></li>
+      <li><a href="recipes.html">剩食食譜配對</a></li>
+      <li><a href="#" onclick="alert('【未來進度規劃】第4頁：預計串接 Google Maps 標註友善小農市集！')">友善農產地圖<span class="badge-dev">規劃中</span></a></li>
+      <li><a href="#" onclick="alert('【未來進度規劃】第5頁：預計開發個人減碳徽章與省錢統計圖表！')">惜食成就牆<span class="badge-dev">規劃中</span></a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <h1>外觀不完美，美味不打折</h1>
+    <p>結合台灣當季盛產資訊與零浪費食譜，幫外食族與租屋學生省下餐費，同時減少食物浪費與碳排放。</p>
+    <a href="recipes.html" class="btn">立即配對冰箱剩食食譜 →</a>
+  </header>
+
+  <div class="container">
+    <div class="stats-bar">
+      <div>
+        <div class="stat-num">30%</div>
+        <div>台灣每年因外觀微瑕遭淘汰的蔬果比例</div>
+      </div>
+      <div>
+        <div class="stat-num" id="savedCounter">128.5 kg</div>
+        <div>平台累計拯救的醜蔬果與剩食重量</div>
+      </div>
+      <div>
+        <div class="stat-num">SDG 12</div>
+        <div>核心扣合目標：責任消費與生產</div>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top: 4rem;">我們扣合的永續發展目標 (SDGs)</h2>
+    <p class="section-sub">從產地盛產滯銷到餐桌冰箱剩食，打造永續食物循環</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-body">
+          <span class="tag">SDG 12 責任消費與生產</span>
+          <h3>目標 12.3：食物浪費減半</h3>
+          <p>推廣「醜蔬果一樣營養」觀念，讓彎曲的小黃瓜、外葉微損的高麗菜回到餐桌，降低零售端丟棄率。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <span class="tag">SDG 2 消除飢餓與永續農業</span>
+          <h3>支持在地當季小農</h3>
+          <p>當台灣農產遇到盛產季價格崩跌時，第一時間提供大量消耗食譜，協助消化過剩產量。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <span class="tag">SDG 13 氣候行動</span>
+          <h3>吃當季、減低碳足跡</h3>
+          <p>優先選購台灣本地當季作物，減少跨國冷鏈運輸碳排，並降低廚餘掩埋產生的甲烷溫室氣體。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 惜食季 HarvestSave — 網頁設計期末專題（目前完成度：60% / 3 of 5 Pages）</p>
+  </footer>
+
+  <script>
+    // 讀取 localStorage 中累計拯救的重量，讓首頁數據與食譜頁連動！
+    const extraSaved = parseFloat(localStorage.getItem('harvestSavedKg') || '0');
+    document.getElementById('savedCounter').textContent = (128.5 + extraSaved).toFixed(1) + ' kg';
+  </script>
+</body>
+</html>

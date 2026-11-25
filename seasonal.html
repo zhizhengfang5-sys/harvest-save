@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>當季醜蔬果圖鑑｜惜食季 HarvestSave</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <div class="logo">🌱 惜食季 HarvestSave</div>
+    <ul>
+      <li><a href="index.html">首頁理念</a></li>
+      <li><a href="seasonal.html" class="active">當季醜蔬果圖鑑</a></li>
+      <li><a href="recipes.html">剩食食譜配對</a></li>
+      <li><a href="#" onclick="alert('【未來進度規劃】第4頁：預計串接 Google Maps 標註友善小農市集！')">友善農產地圖<span class="badge-dev">規劃中</span></a></li>
+      <li><a href="#" onclick="alert('【未來進度規劃】第5頁：預計開發個人減碳徽章與省錢統計圖表！')">惜食成就牆<span class="badge-dev">規劃中</span></a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h2 class="section-title">台灣當季盛產與「醜蔬果」挑選圖鑑</h2>
+    <p class="section-sub">點擊季節篩選，認識容易盛產過剩或外觀微瑕但甜度更高的在地食材</p>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterSeason('all', this)">🌈 全部季節 (16)</button>
+      <button class="filter-btn" onclick="filterSeason('winter', this)">❄️ 冬季盛產</button>
+      <button class="filter-btn" onclick="filterSeason('spring', this)">🌸 春季盛產</button>
+      <button class="filter-btn" onclick="filterSeason('summer', this)">☀️ 夏季盛產</button>
+      <button class="filter-btn" onclick="filterSeason('autumn', this)">🍂 秋季盛產</button>
+    </div>
+
+    <p style="text-align:center; font-weight:bold; margin-bottom:1.5rem; color:#7a6a5e;">
+      目前顯示：<span id="cropCount" style="color:var(--accent); font-size:1.2rem;">16</span> 種台灣在地蔬果
+    </p>
+
+    <div class="grid-3" id="cropGrid"></div>
+  </div>
+
+  <footer>
+    <p>© 2026 惜食季 HarvestSave — 網頁設計期末專題</p>
+  </footer>
+
+  <script>
+    const crops = [
+      // === 冬季盛產 (4) ===
+      {
+        name: "雲林／高山高麗菜",
+        season: "winter",
+        seasonLabel: "❄️ 冬季盛產",
+        img: "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：外葉有蟲咬痕或葉緣微黃。剝除最外兩層後內部依然脆甜，冬季盛產時價格最親民！",
+        storage: "保存秘訣：挖掉菜心塞入濕廚房紙巾，裝袋冷藏可放 2 週。"
+      },
+      {
+        name: "彰化白蘿蔔（菜頭）",
+        season: "winter",
+        seasonLabel: "❄️ 冬季盛產",
+        img: "https://images.unsplash.com/photo-1582515073490-39981397c445?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：分岔長腳（受石塊擠壓）或表皮有泥斑。分岔蘿蔔甜度與正常品完全相同，售價卻常打 6 折。",
+        storage: "保存秘訣：切除綠葉避免養分被吸走，用報紙包好冷藏。"
+      },
+      {
+        name: "台中東勢茂谷柑",
+        season: "winter",
+        seasonLabel: "❄️ 冬季盛產",
+        img: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：果皮日燒微黃或表面粗糙。日照充足的果實反而糖度更高、水分更飽滿。",
+        storage: "保存秘訣：室溫通風處可放 2～3 週，越放越甜。"
+      },
+      {
+        name: "嘉義／雲林牛番茄",
+        season: "winter",
+        seasonLabel: "❄️ 冬季盛產",
+        img: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：果皮微裂或形狀不規則（貓面果）。這類番茄通常成熟度高、茄紅素豐富，最適合煮番茄炒蛋或燉湯。",
+        storage: "保存秘訣：蒂頭朝下放陰涼處，熟透後再進冰箱冷藏。"
+      },
+
+      // === 春季盛產 (4) ===
+      {
+        name: "南投／屏東香蕉",
+        season: "spring",
+        seasonLabel: "🌸 春季盛產",
+        img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：表皮出現黑斑（梅花斑）或單根脫落。黑斑出現時抗性澱粉轉為糖分，香氣與甜度正值巔峰。",
+        storage: "保存秘訣：去皮切塊冷凍，可直接打成無糖香蕉牛奶。"
+      },
+      {
+        name: "屏東恆春洋蔥",
+        season: "spring",
+        seasonLabel: "🌸 春季盛產",
+        img: "https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：大小顆不一或外層乾膜脫落。恆春落山風吹出的洋蔥辛辣度低、鮮甜多汁，外皮剝掉完全不影響口感。",
+        storage: "保存秘訣：裝進網袋吊掛在通風陰涼處，切勿悶在塑膠袋中。"
+      },
+      {
+        name: "屏東／彰化小黃瓜",
+        season: "spring",
+        seasonLabel: "🌸 春季盛產",
+        img: "https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：果身彎曲（彎瓜）或頭尾粗細不均。市場常因不好裝箱而淘汰彎瓜，其實口感一樣清脆多汁。",
+        storage: "保存秘訣：擦乾表面水分，用紙巾包裹裝袋直立冷藏。"
+      },
+      {
+        name: "高雄燕巢芭樂",
+        season: "spring",
+        seasonLabel: "🌸 春季盛產",
+        img: "https://images.unsplash.com/photo-1536511132770-e5058c7e8c46?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：表皮有風疤擦傷或果型歪斜。外皮微瑕完全不影響果肉脆度，維生素 C 含量依然超高。",
+        storage: "保存秘訣：連同塑膠袋一起放入冰箱蔬果室，可保脆 1 週。"
+      },
+
+      // === 夏季盛產 (4) ===
+      {
+        name: "台南／屏東金鑽鳳梨",
+        season: "summer",
+        seasonLabel: "☀️ 夏季盛產",
+        img: "https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：果目大小不一或小果（次級果）。盛產期常面臨外銷波動，小果甜度集中，適合切塊冷凍或入菜炒飯。",
+        storage: "保存秘訣：削皮切塊後分裝冷凍，可保存 1 個月。"
+      },
+      {
+        name: "台南玉井愛文芒果",
+        season: "summer",
+        seasonLabel: "☀️ 夏季盛產",
+        img: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：表皮有小黑點或色澤不均（花臉芒果）。只要果肉未軟爛，香氣與甜度完全不輸禮盒級。",
+        storage: "保存秘訣：熟成後盡快削皮切塊冷凍，自製天然芒果冰沙。"
+      },
+      {
+        name: "花蓮／雲林大西瓜",
+        season: "summer",
+        seasonLabel: "☀️ 夏季盛產",
+        img: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：果皮有日曬白斑或形狀略偏橢圓。瓜皮上的白斑只是接觸地面未曬到太陽，裡面依然沙甜多汁。",
+        storage: "保存秘訣：切開後盡量切塊裝入保鮮盒冷藏，避免直接包保鮮膜。"
+      },
+      {
+        name: "雲林／南投櫛瓜＆瓜類",
+        season: "summer",
+        seasonLabel: "☀️ 夏季盛產",
+        img: "https://images.unsplash.com/photo-1563252722-6434563a985d?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：表皮刮傷或長得過大過粗。切片乾煎或煮湯後口感軟嫩鮮甜，價格比精品級便宜一半。",
+        storage: "保存秘訣：整條擦乾包上廚房紙巾冷藏，可放約 1 週。"
+      },
+
+      // === 秋季盛產 (4) ===
+      {
+        name: "雲林地瓜（台農57號）",
+        season: "autumn",
+        seasonLabel: "🍂 秋季盛產",
+        img: "https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：表皮刮傷或形狀畸形彎曲。外皮洗淨連皮用電鍋蒸熟，膳食纖維更完整、口感綿密。",
+        storage: "保存秘訣：置於陰涼通風紙箱，切勿直接放冰箱易凍傷。"
+      },
+      {
+        name: "花蓮／台中栗子南瓜",
+        season: "autumn",
+        seasonLabel: "🍂 秋季盛產",
+        img: "https://images.unsplash.com/photo-1506917728037-b6af01a7d403?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：果皮有粗糙斑紋或大小不一。耐放又營養，切塊直接丟電鍋蒸熟或煮濃湯都超適合租屋族。",
+        storage: "保存秘訣：整顆未切放陰涼處可保存 1～2 個月。"
+      },
+      {
+        name: "台南麻豆文旦（老欉柚）",
+        season: "autumn",
+        seasonLabel: "🍂 秋季盛產",
+        img: "https://images.unsplash.com/photo-1577234286642-fc512a5f8f11?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：中秋節過後滯銷、表皮發皺變黃。其實柚子「辭水」變皺後，果肉反而更軟嫩多汁、甜度更高！",
+        storage: "保存秘訣：置於陰涼通風處可放 1～2 個月，愈放愈好吃。"
+      },
+      {
+        name: "屏東／彰化紫茄",
+        season: "autumn",
+        seasonLabel: "🍂 秋季盛產",
+        img: "https://images.unsplash.com/photo-1615484477778-ca3b77940c25?auto=format&fit=crop&w=600&q=80",
+        uglyFact: "外觀常見問題：果身彎曲或表皮有局部擦傷。切段紅燒或氣炸後完全看不出原本形狀，便宜又下飯。",
+        storage: "保存秘訣：不耐低溫，用報紙包好放冰箱蔬果室下層。"
+      }
+    ];
+
+    function renderCrops(season) {
+      const grid = document.getElementById('cropGrid');
+      const filtered = season === 'all' ? crops : crops.filter(c => c.season === season);
+      document.getElementById('cropCount').textContent = filtered.length;
+      grid.innerHTML = filtered.map(c => `
+        <div class="card">
+          <img src="${c.img}" alt="${c.name}">
+          <div class="card-body">
+            <span class="tag">${c.seasonLabel}</span>
+            <h3>${c.name}</h3>
+            <p style="margin: 0.6rem 0; font-size: 0.95rem;">${c.uglyFact}</p>
+            <p style="color: var(--primary-dark); font-size: 0.88rem; font-weight: bold;">💡 ${c.storage}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterSeason(season, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCrops(season);
+    }
+
+    renderCrops('all');
+  </script>
+</body>
+</html>

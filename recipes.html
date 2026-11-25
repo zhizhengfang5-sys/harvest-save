@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剩食食譜配對｜惜食季 HarvestSave</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 詳細食譜彈出視窗 (Modal) 可愛繪本風格 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(74, 59, 50, 0.72);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--bg);
+      border: 4px solid var(--ink);
+      border-radius: 28px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 0 var(--ink);
+      position: relative;
+      animation: popIn 0.2s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-close {
+      position: sticky;
+      top: 14px;
+      float: right;
+      margin: 14px 14px -50px 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 1.3rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      z-index: 10;
+    }
+    .modal-close:hover { background: var(--accent); color: white; }
+    .modal-img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      border-bottom: 4px solid var(--ink);
+      display: block;
+    }
+    .modal-content { padding: 1.8rem 2rem 2.2rem; }
+    .modal-section-title {
+      font-family: 'Mochiy Pop One', 'Zen Maru Gothic', sans-serif;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      margin: 1.4rem 0 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ing-list {
+      background: white;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 1rem 1.4rem;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.5rem;
+      font-weight: 700;
+    }
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .step-item {
+      background: white;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      gap: 0.9rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: var(--primary);
+      color: white;
+      font-family: 'Mochiy Pop One', sans-serif;
+      font-size: 0.9rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+    .tip-box {
+      background: #fff3cd;
+      border: 2.5px dashed var(--ink);
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+      margin: 1.4rem 0;
+      font-weight: 700;
+    }
+    .btn-secondary {
+      background: var(--primary);
+      margin-bottom: 0.6rem;
+    }
+    .btn-secondary:hover { background: var(--primary-dark); }
+    .tag-dessert {
+      background: #ffd6e0;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">🌱 惜食季 HarvestSave</div>
+    <ul>
+      <li><a href="index.html">首頁理念</a></li>
+      <li><a href="seasonal.html">當季醜蔬果圖鑑</a></li>
+      <li><a href="recipes.html" class="active">剩食食譜配對</a></li>
+      <li><a href="#" onclick="alert('【未來進度規劃】第4頁：預計串接 Google Maps 標註友善小農市集！')">友善農產地圖<span class="badge-dev">規劃中</span></a></li>
+      <li><a href="#" onclick="alert('【未來進度規劃】第5頁：預計開發個人減碳徽章與省錢統計圖表！')">惜食成就牆<span class="badge-dev">規劃中</span></a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h2 class="section-title">冰箱剩食＆租屋族零浪費食譜配對</h2>
+    <p class="section-sub">勾選現有食材，或直接切換「健康小甜點」，點擊卡片查看詳細圖文步驟！</p>
+
+    <div class="ingredient-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <strong style="font-size:1.15rem;">🔍 步驟 1：勾選現有食材（可複選）</strong>
+          <button onclick="clearSelection()" style="margin-left:10px; padding:4px 12px; border-radius:20px; border:2px solid var(--ink); background:#fff; cursor:pointer; font-weight:bold;">🔄 清除重選</button>
+        </div>
+        <span style="background:var(--yellow); border:2px solid var(--ink); padding:6px 16px; border-radius:20px; font-weight:900; color:var(--ink);">
+          🏆 累計拯救廚餘：<span id="userSaved">0.0</span> kg
+        </span>
+      </div>
+
+      <div class="checkbox-group" id="ingCheckboxes">
+        <label><input type="checkbox" value="高麗菜"> 🥬 高麗菜</label>
+        <label><input type="checkbox" value="白蘿蔔"> 🥕 白蘿蔔</label>
+        <label><input type="checkbox" value="牛番茄"> 🍅 牛番茄</label>
+        <label><input type="checkbox" value="洋蔥"> 🧅 洋蔥</label>
+        <label><input type="checkbox" value="小黃瓜"> 🥒 小黃瓜</label>
+        <label><input type="checkbox" value="櫛瓜"> 🥗 櫛瓜</label>
+        <label><input type="checkbox" value="紫茄"> 🍆 紫茄</label>
+        <label><input type="checkbox" value="地瓜"> 🍠 地瓜</label>
+        <label><input type="checkbox" value="南瓜"> 🎃 栗子南瓜</label>
+        <label><input type="checkbox" value="香蕉"> 🍌 黑斑香蕉</label>
+        <label><input type="checkbox" value="鳳梨"> 🍍 金鑽鳳梨</label>
+        <label><input type="checkbox" value="雞蛋"> 🥚 雞蛋</label>
+      </div>
+    </div>
+
+    <!-- 新增：鹹食 / 健康甜點 分類切換 -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setCategory('all', this)">🍽️ 全部料理 (18)</button>
+      <button class="filter-btn" onclick="setCategory('main', this)">🥘 鹹食正餐 (13)</button>
+      <button class="filter-btn" onclick="setCategory('dessert', this)">🍮 健康小甜點 (5)</button>
+    </div>
+
+    <p style="text-align:center; font-weight:bold; margin-bottom:1.5rem; color:#7a6a5e;">
+      為你配對到：<span id="recipeCount" style="color:var(--accent); font-size:1.25rem;">18</span> 道零浪費料理
+    </p>
+
+    <div class="grid-3" id="recipeGrid"></div>
+  </div>
+
+  <!-- 詳細食譜彈出視窗 -->
+  <div class="modal-overlay" id="recipeModal" onclick="closeModalOnBg(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <img id="mImg" class="modal-img" src="" alt="料理圖片">
+      <div class="modal-content">
+        <span id="mTag" class="tag"></span>
+        <h2 id="mTitle" style="font-size:1.7rem; color:var(--ink); margin-bottom:0.4rem;"></h2>
+        <p id="mDesc" style="color:#66584e; font-weight:700;"></p>
+
+        <div class="modal-section-title">🧺 準備食材</div>
+        <ul id="mIngs" class="ing-list"></ul>
+
+        <div class="modal-section-title">👨‍🍳 詳細製作步驟</div>
+        <ol id="mSteps" class="step-list"></ol>
+
+        <div class="tip-box" id="mTip"></div>
+
+        <button id="mSaveBtn" class="btn" style="width:100%; font-size:1.15rem;"></button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 惜食季 HarvestSave — 網頁設計期末專題</p>
+  </footer>
+
+  <script>
+    const recipes = [
+      // === 健康小甜點 (5道，放前面或切換甜點直接看) ===
+      {
+        id: 14,
+        category: "dessert",
+        title: "微波爐 3 分鐘香蕉可可杯子蛋糕",
+        appliance: "🍮 甜點｜微波爐 3 分鐘",
+        ingredients: ["香蕉", "雞蛋"],
+        saveKg: 0.3,
+        img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80",
+        desc: "免烤箱、免加精製糖！只要一個馬克杯，3 分鐘做出濃郁爆漿感的健康低卡布朗尼。",
+        ingDetail: ["熟透黑斑香蕉 半根", "雞蛋 1 顆", "無糖可可粉 1.5 大匙", "即食燕麥片（或低筋麵粉）2 大匙", "鮮奶或豆漿 1 大匙"],
+        steps: [
+          "找一個可微波的馬克杯，放入熟香蕉用叉子直接壓成泥。",
+          "打入雞蛋，加入無糖可可粉、燕麥片與鮮奶，用叉子攪拌均勻至沒有粉塊。",
+          "放入微波爐，以中高火（約 700W）加熱 2 分鐘至蛋糕蓬鬆定型。",
+          "取出稍微放涼 1 分鐘即可直接用湯匙挖著吃，完全不用多洗碗！"
+        ],
+        tip: "💡 健康小撇步：利用黑斑香蕉本身的天然果糖取代砂糖，熱量不到市售蛋糕的一半！"
+      },
+      {
+        id: 15,
+        category: "dessert",
+        title: "免開火！黑斑香蕉優格燕麥杯",
+        appliance: "🍮 甜點｜免開火 5 分鐘",
+        ingredients: ["香蕉"],
+        saveKg: 0.3,
+        img: "https://images.unsplash.com/photo-1511690656952-34342bb7c72f?auto=format&fit=crop&w=800&q=80",
+        desc: "租屋族零廚具也能做！層層堆疊超美觀，當下午茶或隔天早餐都超有飽足感。",
+        ingDetail: ["熟透黑斑香蕉 1 根", "無糖希臘優格 150g", "即食大燕麥片 3 大匙", "堅果或黑芝麻 少許", "蜂蜜 1 小匙（可省）"],
+        steps: [
+          "將香蕉去皮，一半壓成泥，另一半切成薄圓片備用。",
+          "拿一個透明杯或保鮮盒，最底層鋪上燕麥片與香蕉泥。",
+          "中間鋪上厚厚一層無糖優格，杯壁貼上香蕉片做裝飾。",
+          "最上方撒點堅果或淋少許蜂蜜，冷藏 30 分鐘（或冰隔夜）口感更像起司蛋糕！"
+        ],
+        tip: "💡 惜食小撇步：單根脫落、賣相不佳的便宜香蕉拿來做優格杯最划算又健康。"
+      },
+      {
+        id: 16,
+        category: "dessert",
+        title: "電鍋綿密地瓜烤布丁",
+        appliance: "🍮 甜點｜電鍋 15 分鐘",
+        ingredients: ["地瓜", "雞蛋"],
+        saveKg: 0.4,
+        img: "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=800&q=80",
+        desc: "不用鮮奶油也不用烤箱！用電鍋就能蒸出香甜滑嫩、充滿地瓜香氣的健康布丁。",
+        ingDetail: ["蒸熟畸形地瓜 100g", "雞蛋 1 顆", "鮮奶或無糖豆漿 120ml", "蜂蜜或楓糖 1 小匙（可省）"],
+        steps: [
+          "將蒸熟的地瓜去皮，用湯匙壓成非常細緻的地瓜泥。",
+          "加入雞蛋與鮮奶充分攪拌均勻（想要更滑嫩可以用濾網過篩一次）。",
+          "倒入耐熱布丁杯或小飯碗中，表面蓋上一層保鮮膜或小盤子防止水蒸氣滴入。",
+          "電鍋外鍋放 0.8 杯水，鍋蓋插一根筷子留小縫隙（布丁才不會有氣孔），跳起放涼冷藏即完成！"
+        ],
+        tip: "💡 租屋小撇步：鍋蓋留縫隙是電鍋布丁滑嫩不變蒸蛋的關鍵秘訣！"
+      },
+      {
+        id: 17,
+        category: "dessert",
+        title: "免開火！金鑽鳳梨優格冰沙",
+        appliance: "🍮 甜點｜免開火 5 分鐘",
+        ingredients: ["鳳梨"],
+        saveKg: 0.4,
+        img: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=800&q=80",
+        desc: "盛產次級小鳳梨切塊冷凍，不用果汁機也能用夾鏈袋捏出清爽無負擔的果昔冰沙。",
+        ingDetail: ["冷凍金鑽鳳梨塊 150g", "無糖優格（或鮮奶）100ml", "檸檬汁 幾滴（可省）"],
+        steps: [
+          "事先把盛產買來的鳳梨切小塊，裝進保鮮袋放進小冰箱冷凍庫冰硬。",
+          "要吃的時候取出稍微室溫退冰 3 分鐘至半軟。",
+          "如果有果汁機直接加優格打 30 秒；沒有果汁機就放進厚夾鏈袋，用杯底壓碎再倒入優格拌勻。",
+          "立刻挖進碗裡享用，酸甜冰涼又完全無人工添加物！"
+        ],
+        tip: "💡 惜食小撇步：水果買太多吃不完，切塊冷凍就能延長保存 1 個月，隨時變身健康冰品。"
+      },
+      {
+        id: 11,
+        category: "dessert",
+        title: "黑斑香蕉燕麥鬆餅",
+        appliance: "🍮 甜點｜平底鍋 10 分鐘",
+        ingredients: ["香蕉", "雞蛋"],
+        saveKg: 0.4,
+        img: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?auto=format&fit=crop&w=800&q=80",
+        desc: "過熟黑斑香蕉甜度最高，不加一克糖就能煎出香甜健康早餐鬆餅。",
+        ingDetail: ["表皮長黑斑熟香蕉 1 根", "雞蛋 1 顆", "即食大燕麥片 4 大匙", "鮮奶 2 大匙（可省）", "蜂蜜或肉桂粉少許"],
+        steps: [
+          "將熟透的香蕉剝皮放入碗中，用叉子徹底壓成香蕉泥。",
+          "打入雞蛋、倒入燕麥片與少許鮮奶，攪拌成濃稠麵糊，靜置 3 分鐘讓燕麥軟化。",
+          "平底鍋抹極少量油開小火，用湯匙舀入麵糊煎成小圓餅。",
+          "煎約 2 分鐘至表面冒小泡泡後翻面，再煎 1.5 分鐘至兩面金黃即可起鍋！"
+        ],
+        tip: "💡 惜食小撇步：香蕉皮變黑不是壞掉，反而是甜度與香氣最強的時候，做甜點最完美。"
+      },
+
+      // === 鹹食正餐 (13道) ===
+      {
+        id: 0,
+        category: "main",
+        title: "電鍋一鍵高麗菜培根飯",
+        appliance: "🥘 電鍋料理｜15分鐘",
+        ingredients: ["高麗菜", "洋蔥"],
+        saveKg: 0.6,
+        img: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+        desc: "零廚藝也能一次消化半顆外觀微黃的高麗菜，開鍋香氣撲鼻！",
+        ingDetail: ["高麗菜（含外葉）1/4 顆", "洋蔥 半顆", "白米 1.5 杯", "培根或火腿 3 片", "醬油 1.5 大匙、黑胡椒少許"],
+        steps: [
+          "將高麗菜外葉洗淨切掉粗梗，葉片切大塊；洋蔥切丁、培根切小片。",
+          "白米洗淨瀝乾放入內鍋，加入 1.3 杯水（因為高麗菜會出水，水量要比平常少一點）。",
+          "在米上依序鋪上洋蔥丁、培根與大量高麗菜，淋上醬油與少許黑胡椒。",
+          "外鍋加 1 杯水按下開關，跳起後悶 5 分鐘，打開用飯匙拌勻即可享用！"
+        ],
+        tip: "💡 惜食小撇步：高麗菜外層較硬的葉片經過電鍋蒸煮後會變得非常軟甜，千萬別丟掉！"
+      },
+      {
+        id: 1,
+        category: "main",
+        title: "高麗菜絲大阪燒風味烘蛋",
+        appliance: "🥘 平底鍋｜10分鐘",
+        ingredients: ["高麗菜", "雞蛋"],
+        saveKg: 0.5,
+        img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80",
+        desc: "高蛋白低成本的租屋族救星，10 分鐘做出外酥內嫩的大阪燒烘蛋。",
+        ingDetail: ["高麗菜 200g（切細絲）", "雞蛋 2 顆", "低筋麵粉 2 大匙（可省略）", "醬油膏、美乃滋適量", "柴魚片少許"],
+        steps: [
+          "高麗菜洗淨切細絲，放入大碗中。",
+          "打入 2 顆雞蛋與麵粉、少許鹽巴，用筷子充分攪拌均勻讓每根菜絲沾滿蛋液。",
+          "平底鍋加少許油熱鍋，倒入高麗菜蛋糊並用鍋鏟壓成圓餅狀，中小火煎 3～4 分鐘。",
+          "翻面再煎 3 分鐘至兩面金黃焦香，起鍋淋上醬油膏與美乃滋即完成！"
+        ],
+        tip: "💡 惜食小撇步：冰箱剩下的一點點紅蘿蔔絲或蔥花也可以一起拌進去煎。"
+      },
+      {
+        id: 2,
+        category: "main",
+        title: "電鍋清甜白蘿蔔雞肉湯",
+        appliance: "🥘 電鍋料理｜25分鐘",
+        ingredients: ["白蘿蔔"],
+        saveKg: 0.8,
+        img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80",
+        desc: "冬天盛產分岔白蘿蔔一鍋成本不到 60 元，湯頭清甜回甘。",
+        ingDetail: ["分岔白蘿蔔 半條", "去骨雞腿肉或排骨 200g", "薑片 3 片", "水 800ml", "鹽巴、白胡椒少許"],
+        steps: [
+          "白蘿蔔削去較厚外皮（避免苦味），切滾刀塊。",
+          "雞肉用熱水簡單川燙去血水，撈起沖淨。",
+          "將白蘿蔔、雞肉、薑片與 800ml 水全部放入電鍋內鍋。",
+          "外鍋加 1.5 杯水按下煮湯，跳起後加鹽巴與白胡椒調味即可開動！"
+        ],
+        tip: "💡 惜食小撇步：分岔長腳的 NG 白蘿蔔只要照樣削皮切塊，甜度跟一般蘿蔔完全沒差別。"
+      },
+      {
+        id: 3,
+        category: "main",
+        title: "經典滑嫩番茄炒蛋",
+        appliance: "🥘 平底鍋｜10分鐘",
+        ingredients: ["牛番茄", "雞蛋"],
+        saveKg: 0.5,
+        img: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=80",
+        desc: "表皮微裂的熟透牛番茄茄紅素最高，炒出濃郁紅汁超下飯。",
+        ingDetail: ["熟透 NG 牛番茄 2 顆", "雞蛋 3 顆", "番茄醬 1 大匙", "糖 1 小匙、鹽少許", "蔥花少許"],
+        steps: [
+          "牛番茄洗淨切塊；雞蛋打散加入 1 小匙水與少許鹽巴（口感會更滑嫩）。",
+          "熱油鍋倒入蛋液，炒至七分熟呈半凝固狀先盛起備用。",
+          "原鍋加一點油放入番茄塊翻炒，加入番茄醬、糖與 3 大匙水悶煮 2 分鐘至軟爛出汁。",
+          "倒回半熟炒蛋快速拌炒 30 秒，撒上蔥花即可起鍋！"
+        ],
+        tip: "💡 惜食小撇步：越熟、表皮微裂的番茄越容易炒出濃郁湯汁，拿來煮湯或炒蛋最棒。"
+      },
+      {
+        id: 4,
+        category: "main",
+        title: "電鍋整顆番茄洋蔥燉飯",
+        appliance: "🥘 電鍋料理｜20分鐘",
+        ingredients: ["牛番茄", "洋蔥"],
+        saveKg: 0.6,
+        img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80",
+        desc: "免顧火義式懶人料理，整顆番茄蒸熟後拌飯香氣十足。",
+        ingDetail: ["整顆 NG 牛番茄 1 顆", "洋蔥 1/4 顆（切丁）", "白米 1 杯", "橄欖油 1 大匙", "黑胡椒、鹽各 1 小匙"],
+        steps: [
+          "白米洗淨放入內鍋，加入 0.8 杯水（預留番茄出水量）。",
+          "牛番茄洗淨去蒂頭，在底部用刀輕劃十字，直接放在白米正中央。",
+          "周圍撒上洋蔥丁、鹽、黑胡椒與橄欖油。",
+          "外鍋加 1 杯水按下開關，跳起後用飯匙把熟透的番茄壓碎與飯拌勻即完成！"
+        ],
+        tip: "💡 惜食小撇步：劃十字後番茄皮會自然脫落，不用事前費工燙水去皮。"
+      },
+      {
+        id: 5,
+        category: "main",
+        title: "焦糖洋蔥滑蛋蓋飯",
+        appliance: "🥘 平底鍋｜12分鐘",
+        ingredients: ["洋蔥", "雞蛋"],
+        saveKg: 0.4,
+        img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+        desc: "拯救快發芽的微軟洋蔥，日式親子丼風味醬汁讓人一口接一口。",
+        ingDetail: ["洋蔥 半顆（切絲）", "雞蛋 2 顆", "醬油 1.5 大匙", "味醂或糖 1 大匙", "水 50ml、熱白飯 1 碗"],
+        steps: [
+          "平底鍋加少許油，放入洋蔥絲中小火慢炒 4～5 分鐘至呈現焦糖色變軟。",
+          "倒入調勻的醬油、糖與水煮滾，讓洋蔥吸飽甜鹹醬汁。",
+          "將打散的蛋液分兩次淋在洋蔥上，蓋上鍋蓋轉小火悶 30 秒至半熟滑嫩。",
+          "整鍋直接滑蓋在熱白飯上，撒點七味粉或海苔絲就超像外面賣的！"
+        ],
+        tip: "💡 惜食小撇步：洋蔥放久稍微變軟時甜度會提高，煮丼飯比生吃更適合。"
+      },
+      {
+        id: 6,
+        category: "main",
+        title: "涼拌蒜香拍黃瓜",
+        appliance: "🥘 免開火｜5分鐘",
+        ingredients: ["小黃瓜"],
+        saveKg: 0.4,
+        img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+        desc: "外觀彎曲的 NG 彎瓜直接拍裂切段，5 分鐘完成清脆開胃小菜。",
+        ingDetail: ["彎曲小黃瓜 2 條", "蒜頭 2 瓣（切末）", "鹽巴 半小匙", "白醋 1 大匙、糖 1 小匙", "香油少許"],
+        steps: [
+          "小黃瓜洗淨去頭尾，用刀面輕拍至裂開（比切塊更容易入味），再切成適口長段。",
+          "撒上半小匙鹽巴抓勻靜置 5 分鐘，將殺出的苦水倒掉。",
+          "加入蒜末、白醋、糖與香油拌勻。",
+          "裝入保鮮盒冷藏 15 分鐘更清脆好吃！"
+        ],
+        tip: "💡 惜食小撇步：市場淘汰的「彎瓜」口感一樣脆，價格往往便宜 3～4 成。"
+      },
+      {
+        id: 7,
+        category: "main",
+        title: "乾煎黑胡椒櫛瓜烘蛋",
+        appliance: "🥘 平底鍋｜10分鐘",
+        ingredients: ["櫛瓜", "雞蛋"],
+        saveKg: 0.5,
+        img: "https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=800&q=80",
+        desc: "把表皮刮傷或過粗的櫛瓜切片乾煎，搭配蛋香爽脆多汁。",
+        ingDetail: ["櫛瓜 半條（切 0.5cm 圓片）", "雞蛋 2 顆", "黑胡椒粒、鹽巴適量", "食用油 1 小匙"],
+        steps: [
+          "櫛瓜洗淨切片，蛋液打散加入少許鹽與黑胡椒。",
+          "平底鍋加少許油，把櫛瓜片平鋪在鍋底，中火煎至兩面微焦上色（約 3 分鐘）。",
+          "將蛋液均勻淋在櫛瓜上，轉小火蓋鍋蓋悶煎 2 分鐘至蛋液凝固。",
+          "撒上現磨黑胡椒即可起鍋切片享用！"
+        ],
+        tip: "💡 惜食小撇步：櫛瓜煎太久會出水軟爛，大火微焦就淋蛋液最能鎖住多汁口感。"
+      },
+      {
+        id: 8,
+        category: "main",
+        title: "古早味醬燒紅燒茄子",
+        appliance: "🥘 平底鍋｜12分鐘",
+        ingredients: ["紫茄"],
+        saveKg: 0.5,
+        img: "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?auto=format&fit=crop&w=800&q=80",
+        desc: "彎曲紫茄切塊紅燒收汁，完全看不出外觀瑕疵，超級下飯。",
+        ingDetail: ["彎曲紫茄 2 條", "蒜末 1 大匙", "醬油 1.5 大匙、蠔油 1 小匙", "糖 1 小匙、水 50ml", "九層塔或蔥花少許"],
+        steps: [
+          "茄子洗淨切滾刀塊，可在表面輕劃幾刀幫助入味。",
+          "平底鍋加 1.5 大匙油熱鍋，茄子皮朝下先煎 2 分鐘鎖住紫色，再翻面煎軟。",
+          "加入蒜末爆香，倒入調勻的醬油、蠔油、糖與水拌炒。",
+          "轉小火悶煮 3 分鐘至收汁，起鍋前丟入九層塔拌一下即完成！"
+        ],
+        tip: "💡 惜食小撇步：切開的茄子容易氧化變黑，切完立刻下鍋或泡一下鹽水就能保持漂亮。"
+      },
+      {
+        id: 9,
+        category: "main",
+        title: "電鍋雙色地瓜蒸飯",
+        appliance: "🥘 電鍋料理｜20分鐘",
+        ingredients: ["地瓜"],
+        saveKg: 0.5,
+        img: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=80",
+        desc: "畸形地瓜連皮洗淨切塊與白米同煮，膳食纖維加倍又減少削皮浪費。",
+        ingDetail: ["畸形地瓜 1 條（約 150g）", "白米 1.5 杯", "水 1.5 杯", "黑芝麻少許（裝飾用）"],
+        steps: [
+          "地瓜用菜瓜布徹底刷洗乾淨，切掉兩端蒂頭，不削皮直接切小丁。",
+          "白米洗淨加入等量清水（1.5 杯水）。",
+          "將地瓜丁均勻鋪在白米上方，外鍋加 1 杯水按下開關。",
+          "跳起悶 10 分鐘，輕輕翻鬆米飯並撒上黑芝麻即完成！"
+        ],
+        tip: "💡 惜食小撇步：地瓜皮含有豐富的膳食纖維與抗氧化物，刷洗乾淨連皮吃最健康零浪費。"
+      },
+      {
+        id: 10,
+        category: "main",
+        title: "電鍋懶人栗子南瓜濃湯",
+        appliance: "🥘 電鍋料理｜20分鐘",
+        ingredients: ["南瓜", "洋蔥"],
+        saveKg: 0.7,
+        img: "https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=800&q=80",
+        desc: "不用果汁機！電鍋蒸軟直接壓泥加鮮奶，輕鬆做出餐廳級濃湯。",
+        ingDetail: ["栗子南瓜 1/4 顆", "洋蔥 1/4 顆（切細丁）", "鮮奶 250ml", "無鹽奶油 1 小塊（可省）", "鹽巴、黑胡椒少許"],
+        steps: [
+          "南瓜刷洗乾淨去籽切小塊（栗子南瓜皮薄可連皮吃）；洋蔥切細丁。",
+          "將南瓜與洋蔥放入大碗，電鍋外鍋加 1 杯水蒸至筷子能輕鬆穿透。",
+          "趁熱用湯匙或叉子把南瓜壓成綿密泥狀。",
+          "倒入鮮奶攪拌均勻，再放回電鍋（外鍋 1/4 杯水）或微波加熱，加鹽與黑胡椒調味即完成！"
+        ],
+        tip: "💡 惜食小撇步：挖出來的南瓜籽洗淨瀝乾，用氣炸鍋或平底鍋乾炒就是香脆零嘴。"
+      },
+      {
+        id: 12,
+        category: "main",
+        title: "酸甜金鑽鳳梨蛋炒飯",
+        appliance: "🥘 平底鍋｜12分鐘",
+        ingredients: ["鳳梨", "雞蛋", "洋蔥"],
+        saveKg: 0.5,
+        img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80",
+        desc: "盛產次級小鳳梨切丁入菜，果香解膩又能一次清掉冰箱隔夜飯。",
+        ingDetail: ["金鑽鳳梨 100g（切小丁）", "隔夜白飯 1.5 碗", "雞蛋 2 顆", "洋蔥 1/4 顆（切丁）", "醬油 1 大匙、白胡椒少許"],
+        steps: [
+          "熱鍋加油，倒入打散的蛋液快速炒散至八分熟。",
+          "放入洋蔥丁炒出香氣，接著倒入隔夜白飯大火翻炒把飯粒壓散。",
+          "沿鍋邊淋入醬油熗出鍋氣，撒上少許鹽與白胡椒炒勻。",
+          "最後起鍋前 30 秒再放入鳳梨丁快速拌炒（避免鳳梨出水過多）即可盛盤！"
+        ],
+        tip: "💡 惜食小撇步：鳳梨最後再下鍋才能保持酸甜多汁的口感，不會讓炒飯濕答答。"
+      },
+      {
+        id: 13,
+        category: "main",
+        title: "電鍋清燉鳳梨蘿蔔雞湯",
+        appliance: "🥘 電鍋料理｜25分鐘",
+        ingredients: ["鳳梨", "白蘿蔔"],
+        saveKg: 0.8,
+        img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80",
+        desc: "天然鳳梨酵素讓雞肉軟嫩不柴，湯頭帶著淡雅果香超開胃。",
+        ingDetail: ["新鮮金鑽鳳梨 120g（切塊）", "分岔白蘿蔔 1/3 條（切塊）", "雞腿肉 200g", "薑片 3 片、水 900ml", "鹽巴 1 小匙"],
+        steps: [
+          "白蘿蔔削皮切滾刀塊，鳳梨切厚片（鳳梨芯也可以一起放進去煮增加甜味）。",
+          "雞肉用熱水川燙去血水後沖乾淨。",
+          "將所有食材與 900ml 水放入電鍋內鍋，外鍋加 1.5 杯水按下開關。",
+          "跳起後加鹽巴微調鹹度，一鍋清爽鮮甜的台式水果雞湯就完成了！"
+        ],
+        tip: "💡 惜食小撇步：平常大家會切掉丟棄的「鳳梨芯」拿來燉湯，能釋放出滿滿的天然果甜！"
+      }
+    ];
+
+    let currentCategory = 'all';
+    let memorySavedKg = 0;
+
+    function getSavedKg() {
+      try {
+        return parseFloat(localStorage.getItem('harvestSavedKg') || memorySavedKg);
+      } catch (e) {
+        return memorySavedKg;
+      }
+    }
+
+    function setSavedKg(val) {
+      memorySavedKg = val;
+      try {
+        localStorage.setItem('harvestSavedKg', val.toFixed(1));
+      } catch (e) {}
+    }
+
+    function updateSavedDisplay() {
+      document.getElementById('userSaved').textContent = getSavedKg().toFixed(1);
+    }
+
+    function saveFood(kg, title) {
+      const next = getSavedKg() + kg;
+      setSavedKg(next);
+      updateSavedDisplay();
+      alert(`🎉 太棒了！你選擇製作「${title}」，成功減少了 ${kg} kg 食物浪費！`);
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRecipes();
+    }
+
+    function openModal(id) {
+      const r = recipes.find(item => item.id === id);
+      if (!r) return;
+      document.getElementById('mImg').src = r.img;
+      const mTag = document.getElementById('mTag');
+      mTag.textContent = r.appliance;
+      mTag.className = r.category === 'dessert' ? 'tag tag-dessert' : 'tag';
+
+      document.getElementById('mTitle').textContent = r.title;
+      document.getElementById('mDesc').textContent = r.desc;
+
+      document.getElementById('mIngs').innerHTML = r.ingDetail.map(i => `<li>• ${i}</li>`).join('');
+      document.getElementById('mSteps').innerHTML = r.steps.map((s, idx) => `
+        <li class="step-item">
+          <span class="step-num">步驟 ${idx + 1}</span>
+          <span>${s}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('mTip').textContent = r.tip;
+      const saveBtn = document.getElementById('mSaveBtn');
+      saveBtn.textContent = `✅ 我要做這道菜（減少 ${r.saveKg} kg 廚餘）`;
+      saveBtn.onclick = () => {
+        saveFood(r.saveKg, r.title);
+        closeModal();
+      };
+
+      document.getElementById('recipeModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('recipeModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'recipeModal') closeModal();
+    }
+
+    function clearSelection() {
+      document.querySelectorAll('#ingCheckboxes input:checked').forEach(cb => cb.checked = false);
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const checked = Array.from(document.querySelectorAll('#ingCheckboxes input:checked')).map(cb => cb.value);
+      const grid = document.getElementById('recipeGrid');
+
+      const filtered = recipes.filter(r => {
+        const matchCat = currentCategory === 'all' || r.category === currentCategory;
+        const matchIng = checked.length === 0 || checked.some(ing => r.ingredients.includes(ing));
+        return matchCat && matchIng;
+      });
+
+      document.getElementById('recipeCount').textContent = filtered.length;
+
+      grid.innerHTML = filtered.map(r => `
+        <div class="card">
+          <img src="${r.img}" alt="${r.title}" style="cursor:pointer;" onclick="openModal(${r.id})">
+          <div class="card-body">
+            <span class="tag ${r.category === 'dessert' ? 'tag-dessert' : ''}">${r.appliance}</span>
+            <h3 style="cursor:pointer;" onclick="openModal(${r.id})">${r.title}</h3>
+            <p style="font-size:0.88rem; color:#7a6a5e; font-weight:bold; margin: 0.4rem 0;">使用食材：${r.ingredients.join('、')}</p>
+            <p style="margin: 0.7rem 0 1.2rem; font-size:0.95rem;">${r.desc}</p>
+            <button class="btn btn-secondary" style="width:100%; padding:0.7rem; font-size:1rem;" onclick="openModal(${r.id})">
+              📖 查看詳細步驟與圖片
+            </button>
+            <button class="btn" style="width:100%; padding:0.65rem; font-size:0.95rem;" onclick="saveFood(${r.saveKg}, '${r.title}')">
+              ✅ 我要做這道菜（-${r.saveKg} kg 廚餘）
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#ingCheckboxes input').forEach(cb => {
+      cb.addEventListener('change', renderRecipes);
+    });
+
+    updateSavedDisplay();
+    renderRecipes();
+  </script>
+</body>
+</html>
