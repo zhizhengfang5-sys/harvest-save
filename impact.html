@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的惜食成就牆｜惜食季 HarvestSave</title>
+  <title>My Eco-Impact Wall | HarvestSave</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .badge-grid {
@@ -53,7 +53,7 @@
       align-items: center;
       justify-content: center;
       transition: width 0.35s ease;
-      min-width: 48px;
+      min-width: 50px;
     }
     .log-item {
       background: var(--bg);
@@ -83,62 +83,62 @@
 </head>
 <body>
   <nav>
-    <a href="index.html" class="logo">🌱 惜食季 HarvestSave</a>
+    <a href="index.html" class="logo">🌱 HarvestSave</a>
     <ul>
-      <li><a href="index.html">首頁理念</a></li>
-      <li><a href="seasonal.html">當季醜蔬果</a></li>
-      <li><a href="recipes.html">剩食食譜</a></li>
-      <li><a href="map.html">友善地圖</a></li>
-      <li><a href="impact.html" class="active">惜食成就牆</a></li>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="seasonal.html">Seasonal Guide</a></li>
+      <li><a href="recipes.html">Recipe Matcher</a></li>
+      <li><a href="map.html">Eco-Farm Map</a></li>
+      <li><a href="impact.html" class="active">Impact Wall</a></li>
     </ul>
   </nav>
 
   <div class="container">
     <div class="page-header">
-      <h2 class="section-title">我的惜食成就牆＆料理紀錄</h2>
-      <p class="section-sub">自動同步你試做過的每一道食譜，追蹤減碳量、省下的餐費，並記錄廚餘對比！</p>
+      <h2 class="section-title">My Eco-Impact Wall & Cooking Log</h2>
+      <p class="section-sub">Automatically tracks every dish you cook, calculates CO₂e & money saved, and compares saved food against waste!</p>
     </div>
 
     <!-- 4 Key Metrics -->
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-num"><span id="statSavedKg">0.0</span> kg</div>
-        <div class="stat-label">累計拯救食物重量</div>
-        <div class="stat-sub">來自食譜試做紀錄</div>
+        <div class="stat-label">Total Food Saved</div>
+        <div class="stat-sub">Synced from Recipe Matcher</div>
       </div>
       <div class="stat-card">
         <div class="stat-num"><span id="statCo2">0.0</span> kg</div>
-        <div class="stat-label">減少碳排放 (CO₂e)</div>
-        <div class="stat-sub">換算公式：1 kg 廚餘 ≈ 1.9 kg CO₂e</div>
+        <div class="stat-label">CO₂ Emissions Reduced</div>
+        <div class="stat-sub">1 kg food waste ≈ 1.9 kg CO₂e</div>
       </div>
       <div class="stat-card">
         <div class="stat-num">NT$ <span id="statMoney">0</span></div>
-        <div class="stat-label">估計省下餐費</div>
-        <div class="stat-sub">對比一般外食平均花費</div>
+        <div class="stat-label">Estimated Money Saved</div>
+        <div class="stat-sub">Compared to average eating out</div>
       </div>
       <div class="stat-card">
         <div class="stat-num"><span id="statWasteKg">0.0</span> kg</div>
-        <div class="stat-label">累計產生廚餘</div>
-        <div class="stat-sub">正視浪費才能持續進步</div>
+        <div class="stat-label">Total Food Wasted</div>
+        <div class="stat-sub">Track waste honestly to improve</div>
       </div>
     </div>
 
     <!-- Saved vs Wasted Ratio Bar + Waste Logger -->
     <div class="panel-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
-        <h3 style="font-size:1.3rem;">⚖️ 惜食零浪費達成率（拯救食物 vs. 產生廚餘）</h3>
-        <span id="ratioLabel" class="tag tag-price" style="font-size:0.95rem;">零浪費率：100%</span>
+        <h3 style="font-size:1.3rem;">⚖️ Zero-Waste Rate (Saved Food vs. Wasted Food)</h3>
+        <span id="ratioLabel" class="tag tag-price" style="font-size:0.95rem;">Zero-Waste Rate: 100%</span>
       </div>
       <div class="progress-track">
         <div id="ratioBar" class="progress-fill" style="width:100%;">100%</div>
       </div>
 
       <form onsubmit="addWasteRecord(event)" style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.1rem; align-items:center;">
-        <strong style="font-size:0.96rem;">🗑️ 誠實記錄今日不小心丟掉的廚餘：</strong>
-        <input id="wasteItem" class="input-field" style="flex:1.4; min-width:160px;" required placeholder="例如：放到發芽的洋蔥">
-        <input id="wasteKg" type="number" step="0.1" min="0.1" max="10" value="0.2" class="input-field" style="width:110px;" required>
-        <span style="font-weight:900;">kg</span>
-        <button type="submit" class="btn btn-white btn-sm">＋ 記錄廚餘</button>
+        <strong style="font-size:0.96rem;">🗑️ Log Accidental Food Waste:</strong>
+        <input id="wasteItem" class="input-field" style="flex:1.4; min-width:165px;" required placeholder="e.g., Spoiled lettuce or sprouted onion">
+        <input id="wasteKg" type="number" step="0.1" min="0.1" max="10" value="0.2" class="input-field" style="width:105px;" required>
+        <span style="font-weight:800;">kg</span>
+        <button type="submit" class="btn btn-white btn-sm">+ Log Waste</button>
       </form>
       <div id="wasteList"></div>
     </div>
@@ -146,8 +146,8 @@
     <!-- Unlockable Eco-Badges -->
     <div class="panel-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
-        <h3 style="font-size:1.35rem;">🏅 環保成就徽章牆</h3>
-        <span id="badgeCountTag" class="tag">已解鎖 0 / 6</span>
+        <h3 style="font-size:1.35rem;">🏅 Eco-Achievement Badge Wall</h3>
+        <span id="badgeCountTag" class="tag">Unlocked 0 / 6</span>
       </div>
       <div class="badge-grid" id="badgeGrid"></div>
     </div>
@@ -155,10 +155,10 @@
     <!-- Cooking History Log -->
     <div class="panel-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:1.1rem;">
-        <h3 style="font-size:1.35rem;">📜 我試做過的食譜紀錄（Cooking Log）</h3>
+        <h3 style="font-size:1.35rem;">📜 My Tried Recipes (Cooking Log)</h3>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <a href="recipes.html" class="btn btn-green btn-sm">🍳 去挑下一道菜</a>
-          <button class="btn btn-white btn-sm" onclick="resetMyData()">🧹 重置示範數據</button>
+          <a href="recipes.html" class="btn btn-green btn-sm">🍳 Pick Next Dish</a>
+          <button class="btn btn-white btn-sm" onclick="resetMyData()">🧹 Reset Demo Data</button>
         </div>
       </div>
       <div id="cookingLogList"></div>
@@ -166,7 +166,7 @@
   </div>
 
   <footer>
-    <p>© 2026 惜食季 HarvestSave — 網頁程式設計期末專題｜元智大學 資訊英專2A 方志正 (1143515)</p>
+    <p>© 2026 HarvestSave — Web Programming Final Project | Chi-Cheng Fang (1143515), Yuan Ze University</p>
   </footer>
 
   <script>
@@ -204,7 +204,7 @@
     }
 
     function resetMyData() {
-      if (!confirm('確定要清空目前的個人試做紀錄、廚餘紀錄與徽章進度嗎？')) return;
+      if (!confirm('Reset your personal cooking log, waste records, and badge progress?')) return;
       try {
         localStorage.removeItem('harvestUserLogs');
         localStorage.removeItem('harvestSavedKg');
@@ -230,50 +230,46 @@
       document.getElementById('statMoney').textContent = savedMoney;
       document.getElementById('statWasteKg').textContent = wasteKg.toFixed(1);
 
-      // Ratio calculation
       let ratio = 100;
       if (savedKg + wasteKg > 0) {
         ratio = Math.round((savedKg / (savedKg + wasteKg)) * 100);
       }
-      document.getElementById('ratioLabel').textContent = `零浪費率：${ratio}%`;
+      document.getElementById('ratioLabel').textContent = `Zero-Waste Rate: ${ratio}%`;
       const bar = document.getElementById('ratioBar');
       bar.style.width = `${Math.max(ratio, 8)}%`;
       bar.textContent = `${ratio}%`;
 
-      // Waste list
       const wListEl = document.getElementById('wasteList');
       wListEl.innerHTML = wastes.slice(0, 5).map(w => `
         <div class="waste-item">
-          <span>🗑️ ${w.item}（${w.date}）</span>
+          <span>🗑️ ${w.item} (${w.date})</span>
           <span style="color:#B83232;">-${w.kg.toFixed(1)} kg</span>
         </div>
       `).join('');
 
-      // Badges
       const badges = [
-        { icon: "🌱", name: "惜食新手", cond: "完成第 1 道零浪費料理", unlocked: logs.length >= 1 },
-        { icon: "🥬", name: "冰箱清道夫", cond: "累計拯救達 1.5 kg", unlocked: savedKg >= 1.5 },
-        { icon: "🍮", name: "健康甜點師", cond: "製作 1 道健康小甜點", unlocked: dessertCount >= 1 },
-        { icon: "💰", name: "省錢小達人", cond: "累計省下餐費 NT$ 150", unlocked: savedMoney >= 150 },
-        { icon: "🌍", name: "減碳英雄", cond: "減少 CO₂ 達 5.0 kg", unlocked: co2 >= 5.0 },
-        { icon: "⭐", name: "社群美食家", cond: "在食譜頁投稿 1 道料理", unlocked: communityCount >= 1 }
+        { icon: "🌱", name: "Eco Rookie", cond: "Cook your 1st zero-waste dish", unlocked: logs.length >= 1 },
+        { icon: "🥬", name: "Fridge Hero", cond: "Save 1.5 kg of food total", unlocked: savedKg >= 1.5 },
+        { icon: "🍮", name: "Dessert Master", cond: "Make 1 healthy dessert", unlocked: dessertCount >= 1 },
+        { icon: "💰", name: "Budget Pro", cond: "Save NT$ 150 on meals", unlocked: savedMoney >= 150 },
+        { icon: "🌍", name: "Carbon Saver", cond: "Cut 5.0 kg of CO₂e", unlocked: co2 >= 5.0 },
+        { icon: "⭐", name: "Community Foodie", cond: "Submit 1 community recipe", unlocked: communityCount >= 1 }
       ];
       const unlockedCount = badges.filter(b => b.unlocked).length;
-      document.getElementById('badgeCountTag').textContent = `已解鎖 ${unlockedCount} / ${badges.length}`;
+      document.getElementById('badgeCountTag').textContent = `Unlocked ${unlockedCount} / ${badges.length}`;
       document.getElementById('badgeGrid').innerHTML = badges.map(b => `
         <div class="eco-badge ${b.unlocked ? 'unlocked' : 'locked'}">
           <div class="eco-badge-icon">${b.unlocked ? b.icon : '🔒'}</div>
-          <div class="badge-title" style="font-size:1rem; margin-bottom:0.25rem;">${b.name}</div>
-          <p style="font-size:0.82rem; color:var(--muted); font-weight:700;">${b.cond}</p>
+          <div class="badge-title" style="font-size:1.02rem; margin-bottom:0.25rem;">${b.name}</div>
+          <p style="font-size:0.83rem; color:var(--muted); font-weight:700;">${b.cond}</p>
         </div>
       `).join('');
 
-      // Cooking Log
       const logEl = document.getElementById('cookingLogList');
       if (logs.length === 0) {
         logEl.innerHTML = `
           <div style="text-align:center; padding:1.6rem 1rem; color:var(--muted); font-weight:700;">
-            還沒有試做紀錄喔！快到「剩食食譜」挑選一道料理並點擊「我要做這道」，紀錄就會自動出現在這裡 ✨
+            No recipes logged yet! Visit the Recipe Matcher and click "I Will Cook This" to track your progress here ✨
           </div>
         `;
       } else {
@@ -281,11 +277,11 @@
           <div class="log-item">
             <div>
               <strong style="font-size:1.05rem;">#${logs.length - idx} ${l.title}</strong>
-              <div style="font-size:0.86rem; color:var(--muted); font-weight:700;">🕒 ${l.date} ｜ 材料約 NT$ ${l.cost}</div>
+              <div style="font-size:0.86rem; color:var(--muted); font-weight:700;">🕒 ${l.date} | Est. Cost: NT$ ${l.cost}</div>
             </div>
             <div class="tag-row" style="margin:0;">
-              <span class="tag">-${l.kg} kg 廚餘</span>
-              <span class="tag tag-price">省 NT$ ${l.savedMoney}</span>
+              <span class="tag">-${l.kg} kg Waste</span>
+              <span class="tag tag-price">Saved NT$ ${l.savedMoney}</span>
             </div>
           </div>
         `).join('');

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>友善農產與惜食地圖｜惜食季 HarvestSave</title>
+  <title>Eco-Farm & Discount Map | HarvestSave</title>
   <link rel="stylesheet" href="style.css">
   <style>
     .map-layout {
@@ -26,7 +26,7 @@
       color: #fff;
       padding: 0.9rem 1.3rem;
       border-bottom: 3px solid var(--ink);
-      font-weight: 900;
+      font-weight: 800;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -71,42 +71,42 @@
 </head>
 <body>
   <nav>
-    <a href="index.html" class="logo">🌱 惜食季 HarvestSave</a>
+    <a href="index.html" class="logo">🌱 HarvestSave</a>
     <ul>
-      <li><a href="index.html">首頁理念</a></li>
-      <li><a href="seasonal.html">當季醜蔬果</a></li>
-      <li><a href="recipes.html">剩食食譜</a></li>
-      <li><a href="map.html" class="active">友善地圖</a></li>
-      <li><a href="impact.html">惜食成就牆</a></li>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="seasonal.html">Seasonal Guide</a></li>
+      <li><a href="recipes.html">Recipe Matcher</a></li>
+      <li><a href="map.html" class="active">Eco-Farm Map</a></li>
+      <li><a href="impact.html">Impact Wall</a></li>
     </ul>
   </nav>
 
   <div class="container">
     <div class="page-header">
-      <h2 class="section-title">友善農產＆校園周邊惜食地圖</h2>
-      <p class="section-sub">點擊任一據點卡片即可切換 Google Maps 位置，快速找到便宜醜蔬果與晚間惜食折扣！</p>
+      <h2 class="section-title">Eco-Farm & Campus Discount Map</h2>
+      <p class="section-sub">Click any location card to update the live Google Map and find cheap ugly produce or evening eco-discounts!</p>
     </div>
 
     <div class="filter-bar">
-      <button class="filter-btn active" onclick="filterArea('all', this)">📍 全部地區 (7)</button>
-      <button class="filter-btn" onclick="filterArea('neili', this)">🏫 內壢・元智周邊</button>
-      <button class="filter-btn" onclick="filterArea('zhongli', this)">🚲 中壢市區</button>
-      <button class="filter-btn" onclick="filterArea('taoyuan', this)">🌿 桃園友善市集</button>
-      <button class="filter-btn" onclick="filterArea('keelung', this)">⚓ 基隆地區</button>
+      <button class="filter-btn active" onclick="filterArea('all', this)">📍 All Areas (7)</button>
+      <button class="filter-btn" onclick="filterArea('neili', this)">🏫 Near Yuan Ze / Neili</button>
+      <button class="filter-btn" onclick="filterArea('zhongli', this)">🚲 Zhongli Downtown</button>
+      <button class="filter-btn" onclick="filterArea('taoyuan', this)">🌿 Taoyuan Markets</button>
+      <button class="filter-btn" onclick="filterArea('keelung', this)">⚓ Keelung Area</button>
     </div>
 
     <div class="map-layout">
       <!-- Interactive Google Maps Box -->
       <div class="map-frame-box">
         <div class="map-header-bar">
-          <span id="activeMapTitle">🗺️ 內壢忠孝黃昏市場（元智周邊）</span>
-          <a id="openGmapsLink" href="https://www.google.com/maps/search/?api=1&query=內壢忠孝黃昏市場" target="_blank" rel="noopener" style="color:var(--ink); background:var(--yellow); padding:4px 12px; border-radius:999px; border:2px solid var(--ink); text-decoration:none; font-size:0.86rem;">
-            🧭 開啟 Google 導航
+          <span id="activeMapTitle">🗺️ Neili Zhongxiao Evening Market</span>
+          <a id="openGmapsLink" href="https://www.google.com/maps/search/?api=1&query=Zhongxiao+Road+Neili+Zhongli+Taoyuan" target="_blank" rel="noopener" style="color:var(--ink); background:var(--yellow); padding:4px 12px; border-radius:999px; border:2px solid var(--ink); text-decoration:none; font-size:0.86rem;">
+            🧭 Open in Google Maps
           </a>
         </div>
         <iframe id="mapFrame" class="map-iframe" loading="lazy" allowfullscreen
           referrerpolicy="no-referrer-when-downgrade"
-          src="https://maps.google.com/maps?q=內壢忠孝黃昏市場&t=&z=15&ie=UTF8&iwloc=&output=embed">
+          src="https://maps.google.com/maps?q=Zhongxiao+Road,+Zhongli+District,+Taoyuan+City&t=&z=15&ie=UTF8&iwloc=&output=embed">
         </iframe>
       </div>
 
@@ -116,73 +116,73 @@
   </div>
 
   <footer>
-    <p>© 2026 惜食季 HarvestSave — 網頁程式設計期末專題｜元智大學 資訊英專2A 方志正 (1143515)</p>
+    <p>© 2026 HarvestSave — Web Programming Final Project | Chi-Cheng Fang (1143515), Yuan Ze University</p>
   </footer>
 
   <script>
     const spots = [
       {
         id: 1, area: "neili",
-        name: "內壢忠孝黃昏市場",
-        areaLabel: "🏫 元智步行/騎車 5 分鐘",
-        discountTag: "⏰ 17:30 後收攤促銷",
-        query: "桃園市中壢區內壢忠孝黃昏市場",
-        address: "桃園市中壢區忠孝路一帶",
-        highlights: "傍晚收攤前常有 3 把 50 元葉菜、微瑕白蘿蔔與單根特價香蕉，租屋採買首選！"
+        name: "Neili Zhongxiao Evening Market",
+        areaLabel: "🏫 5 Min From Yuan Ze Univ.",
+        discountTag: "⏰ Closing Deals After 17:30",
+        query: "Zhongxiao Road, Zhongli District, Taoyuan City",
+        address: "Zhongxiao Rd., Zhongli Dist., Taoyuan",
+        highlights: "Great before closing time for 3-bunch NT$ 50 greens, forked white radishes, and cheap single bananas."
       },
       {
         id: 2, area: "neili",
-        name: "全聯福利中心（內壢興仁店）",
-        areaLabel: "🏫 元智校門口周邊",
-        discountTag: "🏷️ 16:00 起惜食 6–8 折",
-        query: "全聯福利中心 中壢興仁店",
-        address: "桃園市中壢區興仁路二段",
-        highlights: "設有「惜食專區」，當日即期生鮮蔬果與肉品貼標 6 折至 8 折，下課順路買最方便。"
+        name: "PX Mart (Neili Xingren Branch)",
+        areaLabel: "🏫 Near YZU Main Gate",
+        discountTag: "🏷️ 20–40% Off Eco-Section (16:00+)",
+        query: "PX Mart Zhongli Xingren, Taoyuan",
+        address: "Sec. 2, Xingren Rd., Zhongli Dist., Taoyuan",
+        highlights: "Features a dedicated Eco-Food Discount rack with 60%–80% price stickers on fresh veggies and meats after class."
       },
       {
         id: 3, area: "neili",
-        name: "家樂福超市（內壢忠孝店）",
-        areaLabel: "🏫 內壢商圈",
-        discountTag: "🏷️ 晚間即期生鮮折扣",
-        query: "家樂福超市 內壢忠孝店",
-        address: "桃園市中壢區忠孝路",
-        highlights: "不定期推出台灣在地盛產高麗菜、地瓜優惠與惜食裸賣蔬果專區。"
+        name: "Carrefour Market (Neili Zhongxiao)",
+        areaLabel: "🏫 Neili Student Area",
+        discountTag: "🏷️ Evening Surplus Markdowns",
+        query: "Carrefour Market Zhongxiao, Zhongli, Taoyuan",
+        address: "Zhongxiao Rd., Zhongli Dist., Taoyuan",
+        highlights: "Offers seasonal local cabbage promotions, package-free produce bins, and evening fresh-food discounts."
       },
       {
         id: 4, area: "zhongli",
-        name: "中壢新明公有零售市場",
-        areaLabel: "🚲 中壢火車站周邊",
-        discountTag: "⏰ 11:00 後早市清倉",
-        query: "中壢新明市場",
-        address: "桃園市中壢區明德路",
-        highlights: "在地小農自產自銷攤位多，容易買到剛採收的彎曲小黃瓜、分岔蘿蔔與便宜老欉柚。"
+        name: "Zhongli Xinming Traditional Market",
+        areaLabel: "🚲 Near Zhongli Station",
+        discountTag: "⏰ Morning Clearance 11:00+",
+        query: "Xinming Market, Zhongli District, Taoyuan",
+        address: "Mingde Rd., Zhongli Dist., Taoyuan",
+        highlights: "Packed with local small-farmer stalls selling curved cucumbers, forked radishes, and seasonal pomelos."
       },
       {
         id: 5, area: "zhongli",
-        name: "中壢中原夜市周邊生鮮蔬果行",
-        areaLabel: "🚲 中原商圈",
-        discountTag: "💰 學生銅板 NG 水果袋",
-        query: "中原大學 實踐路",
-        address: "桃園市中壢區實踐路／日新路周邊",
-        highlights: "多家傳統水果攤傍晚會把微撞傷的愛文芒果、芭樂裝成特價袋，適合現打果昔或做甜點。"
+        name: "Chung Yuan Area Fruit & Veggie Stalls",
+        areaLabel: "🚲 Chung Yuan District",
+        discountTag: "💰 Student NT$ 50 Ugly Fruit Bags",
+        query: "Chung Yuan Night Market, Zhongli, Taoyuan",
+        address: "Shijian Rd. & Rixin Rd., Zhongli Dist., Taoyuan",
+        highlights: "Evening fruit vendors pack lightly bruised mangoes and guavas into budget bags ideal for smoothies and desserts."
       },
       {
         id: 6, area: "taoyuan",
-        name: "桃園農會生鮮與友善小農市集",
-        areaLabel: "🌿 桃園市區",
-        discountTag: "🌱 在地直售低食物里程",
-        query: "桃園區農會",
-        address: "桃園市桃園區新生路",
-        highlights: "直接向在地農友採購當季盛產作物，減少中盤運送耗損與外包裝塑膠。"
+        name: "Taoyuan Farmers' Association Eco-Market",
+        areaLabel: "🌿 Taoyuan City Center",
+        discountTag: "🌱 Direct From Local Farms",
+        query: "Taoyuan District Farmers Association, Taoyuan",
+        address: "Xinsheng Rd., Taoyuan Dist., Taoyuan",
+        highlights: "Buy seasonal harvests directly from Taoyuan growers to cut food miles and plastic packaging."
       },
       {
         id: 7, area: "keelung",
-        name: "基隆仁愛市場＆周邊早市",
-        areaLabel: "⚓ 基隆市區",
-        discountTag: "⏰ 中午前即期蔬果優惠",
-        query: "基隆仁愛市場",
-        address: "基隆市仁愛區愛三路",
-        highlights: "週末返家採買好去處，多攤販售台灣本地高山高麗菜、牛番茄與即食生鮮。"
+        name: "Keelung Ren'ai Public Market",
+        areaLabel: "⚓ Keelung Downtown",
+        discountTag: "⏰ Pre-Noon Fresh Produce Deals",
+        query: "Ren'ai Market, Keelung City",
+        address: "Ai 3rd Rd., Ren'ai Dist., Keelung",
+        highlights: "Weekend hometown stop featuring affordable highland cabbages, ripe beefsteak tomatoes, and local produce."
       }
     ];
 
@@ -212,8 +212,8 @@
             <span class="tag tag-price">${s.discountTag}</span>
           </div>
           <h3 style="font-size:1.2rem; margin:0.35rem 0 0.25rem;">${s.name}</h3>
-          <p style="font-size:0.88rem; color:var(--primary-dark); font-weight:900; margin-bottom:0.35rem;">📍 ${s.address}</p>
-          <p style="font-size:0.95rem; color:var(--muted); font-weight:700;">${s.highlights}</p>
+          <p style="font-size:0.88rem; color:var(--primary-dark); font-weight:800; margin-bottom:0.35rem;">📍 ${s.address}</p>
+          <p style="font-size:0.94rem; color:var(--muted); font-weight:700;">${s.highlights}</p>
         </div>
       `).join('');
 
