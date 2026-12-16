@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>友善農產與惜食地圖｜惜食季 HarvestSave</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .map-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.6rem;
+      align-items: start;
+    }
+    .map-frame-box {
+      background: #fff;
+      border: 3.5px solid var(--ink);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 8px 0 var(--shadow);
+      position: sticky;
+      top: 90px;
+    }
+    .map-header-bar {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.9rem 1.3rem;
+      border-bottom: 3px solid var(--ink);
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .map-iframe {
+      width: 100%;
+      height: 480px;
+      border: 0;
+      display: block;
+    }
+    .store-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .store-card {
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      padding: 1.25rem 1.35rem;
+      box-shadow: 0 6px 0 var(--shadow);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .store-card:hover {
+      transform: translateY(-3px);
+      background: #FFFDF7;
+    }
+    .store-card.selected {
+      background: var(--primary-light);
+      border-color: var(--primary-dark);
+      box-shadow: 0 6px 0 var(--primary-dark);
+    }
+    @media (max-width: 900px) {
+      .map-layout { grid-template-columns: 1fr; }
+      .map-frame-box { position: static; }
+      .map-iframe { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">🌱 惜食季 HarvestSave</a>
+    <ul>
+      <li><a href="index.html">首頁理念</a></li>
+      <li><a href="seasonal.html">當季醜蔬果</a></li>
+      <li><a href="recipes.html">剩食食譜</a></li>
+      <li><a href="map.html" class="active">友善地圖</a></li>
+      <li><a href="impact.html">惜食成就牆</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h2 class="section-title">友善農產＆校園周邊惜食地圖</h2>
+      <p class="section-sub">點擊任一據點卡片即可切換 Google Maps 位置，快速找到便宜醜蔬果與晚間惜食折扣！</p>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterArea('all', this)">📍 全部地區 (7)</button>
+      <button class="filter-btn" onclick="filterArea('neili', this)">🏫 內壢・元智周邊</button>
+      <button class="filter-btn" onclick="filterArea('zhongli', this)">🚲 中壢市區</button>
+      <button class="filter-btn" onclick="filterArea('taoyuan', this)">🌿 桃園友善市集</button>
+      <button class="filter-btn" onclick="filterArea('keelung', this)">⚓ 基隆地區</button>
+    </div>
+
+    <div class="map-layout">
+      <!-- Interactive Google Maps Box -->
+      <div class="map-frame-box">
+        <div class="map-header-bar">
+          <span id="activeMapTitle">🗺️ 內壢忠孝黃昏市場（元智周邊）</span>
+          <a id="openGmapsLink" href="https://www.google.com/maps/search/?api=1&query=內壢忠孝黃昏市場" target="_blank" rel="noopener" style="color:var(--ink); background:var(--yellow); padding:4px 12px; border-radius:999px; border:2px solid var(--ink); text-decoration:none; font-size:0.86rem;">
+            🧭 開啟 Google 導航
+          </a>
+        </div>
+        <iframe id="mapFrame" class="map-iframe" loading="lazy" allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=內壢忠孝黃昏市場&t=&z=15&ie=UTF8&iwloc=&output=embed">
+        </iframe>
+      </div>
+
+      <!-- Store Cards List -->
+      <div class="store-list" id="storeList"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 惜食季 HarvestSave — 網頁程式設計期末專題｜元智大學 資訊英專2A 方志正 (1143515)</p>
+  </footer>
+
+  <script>
+    const spots = [
+      {
+        id: 1, area: "neili",
+        name: "內壢忠孝黃昏市場",
+        areaLabel: "🏫 元智步行/騎車 5 分鐘",
+        discountTag: "⏰ 17:30 後收攤促銷",
+        query: "桃園市中壢區內壢忠孝黃昏市場",
+        address: "桃園市中壢區忠孝路一帶",
+        highlights: "傍晚收攤前常有 3 把 50 元葉菜、微瑕白蘿蔔與單根特價香蕉，租屋採買首選！"
+      },
+      {
+        id: 2, area: "neili",
+        name: "全聯福利中心（內壢興仁店）",
+        areaLabel: "🏫 元智校門口周邊",
+        discountTag: "🏷️ 16:00 起惜食 6–8 折",
+        query: "全聯福利中心 中壢興仁店",
+        address: "桃園市中壢區興仁路二段",
+        highlights: "設有「惜食專區」，當日即期生鮮蔬果與肉品貼標 6 折至 8 折，下課順路買最方便。"
+      },
+      {
+        id: 3, area: "neili",
+        name: "家樂福超市（內壢忠孝店）",
+        areaLabel: "🏫 內壢商圈",
+        discountTag: "🏷️ 晚間即期生鮮折扣",
+        query: "家樂福超市 內壢忠孝店",
+        address: "桃園市中壢區忠孝路",
+        highlights: "不定期推出台灣在地盛產高麗菜、地瓜優惠與惜食裸賣蔬果專區。"
+      },
+      {
+        id: 4, area: "zhongli",
+        name: "中壢新明公有零售市場",
+        areaLabel: "🚲 中壢火車站周邊",
+        discountTag: "⏰ 11:00 後早市清倉",
+        query: "中壢新明市場",
+        address: "桃園市中壢區明德路",
+        highlights: "在地小農自產自銷攤位多，容易買到剛採收的彎曲小黃瓜、分岔蘿蔔與便宜老欉柚。"
+      },
+      {
+        id: 5, area: "zhongli",
+        name: "中壢中原夜市周邊生鮮蔬果行",
+        areaLabel: "🚲 中原商圈",
+        discountTag: "💰 學生銅板 NG 水果袋",
+        query: "中原大學 實踐路",
+        address: "桃園市中壢區實踐路／日新路周邊",
+        highlights: "多家傳統水果攤傍晚會把微撞傷的愛文芒果、芭樂裝成特價袋，適合現打果昔或做甜點。"
+      },
+      {
+        id: 6, area: "taoyuan",
+        name: "桃園農會生鮮與友善小農市集",
+        areaLabel: "🌿 桃園市區",
+        discountTag: "🌱 在地直售低食物里程",
+        query: "桃園區農會",
+        address: "桃園市桃園區新生路",
+        highlights: "直接向在地農友採購當季盛產作物，減少中盤運送耗損與外包裝塑膠。"
+      },
+      {
+        id: 7, area: "keelung",
+        name: "基隆仁愛市場＆周邊早市",
+        areaLabel: "⚓ 基隆市區",
+        discountTag: "⏰ 中午前即期蔬果優惠",
+        query: "基隆仁愛市場",
+        address: "基隆市仁愛區愛三路",
+        highlights: "週末返家採買好去處，多攤販售台灣本地高山高麗菜、牛番茄與即食生鮮。"
+      }
+    ];
+
+    let selectedId = 1;
+
+    function selectSpot(id) {
+      const spot = spots.find(s => s.id === id);
+      if (!spot) return;
+      selectedId = id;
+      const encoded = encodeURIComponent(spot.query);
+      document.getElementById('activeMapTitle').textContent = `🗺️ ${spot.name}`;
+      document.getElementById('openGmapsLink').href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+      document.getElementById('mapFrame').src = `https://maps.google.com/maps?q=${encoded}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+
+      document.querySelectorAll('.store-card').forEach(el => {
+        el.classList.toggle('selected', parseInt(el.dataset.id) === id);
+      });
+    }
+
+    function renderSpots(area) {
+      const filtered = area === 'all' ? spots : spots.filter(s => s.area === area);
+      const container = document.getElementById('storeList');
+      container.innerHTML = filtered.map(s => `
+        <div class="store-card ${s.id === selectedId ? 'selected' : ''}" data-id="${s.id}" onclick="selectSpot(${s.id})">
+          <div class="tag-row">
+            <span class="tag">${s.areaLabel}</span>
+            <span class="tag tag-price">${s.discountTag}</span>
+          </div>
+          <h3 style="font-size:1.2rem; margin:0.35rem 0 0.25rem;">${s.name}</h3>
+          <p style="font-size:0.88rem; color:var(--primary-dark); font-weight:900; margin-bottom:0.35rem;">📍 ${s.address}</p>
+          <p style="font-size:0.95rem; color:var(--muted); font-weight:700;">${s.highlights}</p>
+        </div>
+      `).join('');
+
+      if (filtered.length > 0 && !filtered.some(s => s.id === selectedId)) {
+        selectSpot(filtered[0].id);
+      }
+    }
+
+    function filterArea(area, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSpots(area);
+    }
+
+    renderSpots('all');
+  </script>
+</body>
+</html>
